@@ -96,12 +96,43 @@
     '</div></div>';
   }
 
+  var ICO_FOLDER = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2c.6 0 1.2.2 1.6.7l1 1.1c.4.4 1 .7 1.6.7h4.6A2.5 2.5 0 0 1 20 10v6.5A2.5 2.5 0 0 1 17.5 19h-12A2.5 2.5 0 0 1 3 16.5z"/></svg>';
+  var ICO_FILE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8.5z"/><path d="M13.5 3v5.5H19"/></svg>';
+
+  function sectionsFor(id) { return (window.SECTIONS && window.SECTIONS[id]) || []; }
+  function hasSection(id, i) {
+    var s = sectionsFor(id);
+    return !!(s[i] && s[i].items && s[i].items.length);
+  }
+
+  function sectionPage(klass, i) {
+    var sec = sectionsFor(klass.id)[i];
+    if (!sec) return classPage(klass);
+    var rows = sec.items.map(function (item) {
+      var ico = item.t === 'folder' ? ICO_FOLDER : ICO_FILE;
+      return '<li><a href="' + esc(item.u) + '"><span class="item-name"><i class="item-ico">' + ico + '</i><span>' + esc(item.n) + '</span></span>' + CHEV + '</a></li>';
+    }).join('');
+    return '<div class="card"><div class="cls">' +
+      '<div class="cls-hero">' +
+        '<img class="hero-photo" src="photos/academy-hero.jpg" alt="">' +
+        '<a class="cls-back" href="#/class/' + encodeURIComponent(klass.id) + '">' + CHEV + esc(klass.name) + '</a>' +
+        '<h1 class="cls-title">' + esc(sec.name) + '</h1>' +
+        '<p class="cls-meta">' + sec.items.length + ' items</p>' +
+      '</div>' +
+      '<div class="cls-sec"><ul class="cls-list">' + rows + '</ul></div>' +
+      '<a class="lk1-wa" href="' + esc(sec.url) + '">Open this folder on Drive</a>' +
+      '<p class="cls-wa"><a href="' + esc(WA_URL) + '">Questions? Message me on WhatsApp</a></p>' +
+      '<p class="closing">All files are on Google Drive.</p>' +
+    '</div></div>';
+  }
+
   function classPage(klass) {
     var sections = '';
     if ((klass.sections || []).length) {
       sections = '<div class="cls-sec"><h2 class="lk1-h2">Sections</h2><ul class="cls-list">' +
-        klass.sections.map(function (item) {
-          return '<li><a href="' + esc(item.url) + '"><span>' + esc(clean(item.name)) + '</span>' + CHEV + '</a></li>';
+        klass.sections.map(function (item, i) {
+          var href = hasSection(klass.id, i) ? '#/class/' + encodeURIComponent(klass.id) + '/section/' + i : item.url;
+          return '<li><a href="' + esc(href) + '"><span>' + esc(clean(item.name)) + '</span>' + CHEV + '</a></li>';
         }).join('') + '</ul></div>';
     }
     var files = '';
@@ -128,6 +159,11 @@
 
   function view() {
     var h = (location.hash || '').replace(/^#/, '');
+    var sec = h.match(/^\/class\/([^\/]+)\/section\/(\d+)$/);
+    if (sec) {
+      var sk = byId(decodeURIComponent(sec[1]));
+      return sk ? sectionPage(sk, parseInt(sec[2], 10)) : home();
+    }
     var m = h.match(/^\/class\/([^\/]+)$/);
     if (m) {
       var klass = byId(decodeURIComponent(m[1]));
