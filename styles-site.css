@@ -1,0 +1,76 @@
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: var(--ds-page); }
+
+.lk1-tile, .lk1-list a, .cls-list a, .cls-back, .lk1-wa, .gate-btn, .gate-help a { text-decoration: none; color: inherit; }
+.lk1-tile:focus-visible, .lk1-list a:focus-visible, .cls-list a:focus-visible, .cls-back:focus-visible, .lk1-wa:focus-visible, .gate-btn:focus-visible, .gate-input:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
+
+/* ---------- gate ---------- */
+.gate { display: flex; flex-direction: column; }
+.gate-hero { position: relative; overflow: hidden; margin: -24px -24px 0; padding: 34px 24px 30px; background: #17332e; color: #fdfcfb; }
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.18; }
+.gate-hero > *:not(.hero-photo), .lk1-hero > *:not(.hero-photo), .cls-hero > *:not(.hero-photo) { position: relative; }
+.gate-title { margin: 0 0 10px; font-family: var(--ds-font-display, inherit); font-size: 30px; line-height: 1.2; font-weight: 400; letter-spacing: -0.02em; }
+.gate-sub { margin: 0; font-size: 14px; line-height: 1.65; color: #d5e2dd; }
+.gate-form { padding: 26px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+.gate-label { font-size: 12px; color: var(--ds-ink-2); }
+.gate-input { width: 100%; box-sizing: border-box; min-height: 50px; padding: 0 14px; border: 1px solid var(--ds-hairline); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: var(--ds-ink); }
+.gate-btn { display: flex; align-items: center; justify-content: center; min-height: 50px; border: 0; border-radius: 12px; background: #17332e; color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.gate-error { margin: 2px 0 0; min-height: 20px; font-size: 13px; color: #b3261e; }
+.gate-help { margin: 6px 0 0; font-size: 13.5px; color: var(--ds-ink-2); }
+.gate-help a { color: var(--ds-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- home ---------- */
+.lk1-hero { position: relative; overflow: hidden; margin: -24px -24px 0; padding: 30px 24px 28px; background: #17332e; color: #fdfcfb; }
+.brand { margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.16); }
+.brand-name { margin: 0; font-size: 12.5px; line-height: 1.5; font-weight: 600; letter-spacing: 0.01em; color: #fdfcfb; }
+.brand-teacher { margin: 2px 0 0; font-size: 12px; color: #9dbab1; }
+.lk1-title { margin: 0 0 10px; font-family: var(--ds-font-display, inherit); font-size: 29px; line-height: 1.2; font-weight: 400; letter-spacing: -0.02em; }
+.lk1-sub { margin: 0; font-size: 14px; line-height: 1.65; color: #d5e2dd; }
+.lk1-sec { padding: 26px 0 0; }
+.lk1-h2 { margin: 0 0 14px; font-family: var(--ds-font-display, inherit); font-size: 20px; font-weight: 400; letter-spacing: -0.015em; color: var(--ds-ink); }
+.lk1-tiles { display: flex; flex-direction: column; gap: 10px; }
+.lk1-tile { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1px solid var(--ds-hairline); border-radius: 14px; background: #fff; }
+.lk1-ico { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; background: #eef3f0; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: #2f6f5e; }
+.lk1-body { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.lk1-name { font-size: 15px; font-weight: 600; color: var(--ds-ink); }
+.lk1-ar { font-size: 12.5px; color: var(--ds-ink-2); }
+.lk1-meta { font-size: 12px; color: var(--ds-ink-2); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.lk-chev { color: var(--ds-ink-4); flex: 0 0 16px; }
+.lk1-list { list-style: none; margin: 0; padding: 0; }
+.lk1-list li { border-bottom: 1px solid var(--ds-hairline); }
+.lk1-list li:last-child { border-bottom: 0; }
+.lk1-list a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; min-height: 44px; box-sizing: border-box; }
+.lk1-file { font-size: 14px; line-height: 1.45; }
+.lk1-tag { font-size: 12px; color: var(--ds-ink-2); flex: 0 0 auto; }
+.lk1-wa { display: flex; align-items: center; justify-content: center; margin: 26px 0 18px; min-height: 50px; border-radius: 999px; background: #128c7e; color: #fff; font-size: 15px; font-weight: 600; }
+
+/* ---------- class page ---------- */
+.cls-hero { position: relative; overflow: hidden; margin: -24px -24px 0; padding: 20px 24px 24px; background: #17332e; color: #fdfcfb; }
+.cls-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 13px; color: #b8cfc6; }
+.cls-back .lk-chev { color: #b8cfc6; transform: scaleX(-1); }
+.cls-title { margin: 4px 0 6px; font-family: var(--ds-font-display, inherit); font-size: 27px; line-height: 1.2; font-weight: 400; letter-spacing: -0.02em; }
+.cls-ar { margin: 0 0 4px; font-size: 13.5px; color: #d5e2dd; }
+.cls-meta { margin: 0; font-size: 12px; color: #9dbab1; }
+.cls-sec { padding: 24px 0 0; }
+.cls-list { list-style: none; margin: 0; padding: 0; }
+.cls-list li { border-bottom: 1px solid var(--ds-hairline); }
+.cls-list li:last-child { border-bottom: 0; }
+.cls-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; min-height: 48px; box-sizing: border-box; font-size: 14.5px; line-height: 1.45; }
+.cls-wa { margin: 4px 0 16px; font-size: 13.5px; color: var(--ds-ink-2); text-align: center; }
+.cls-wa a { color: var(--ds-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (min-width: 768px) {
+    .lk1-hero, .gate-hero, .cls-hero { margin: -36px -36px 0; padding: 40px 36px 34px; }
+    .lk1-title, .gate-title { font-size: 34px; }
+    .lk1-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+}
+
+.lk1-tile:active, .lk1-list a:active, .cls-list a:active, .lk1-wa:active, .lk3-wa:active { opacity: 0.72; }
+a, button, input { -webkit-tap-highlight-color: transparent; }
+
+@media (max-width: 380px) {
+    .lk1-tile { gap: 10px; padding: 12px; }
+    .lk1-ico { width: 36px; height: 36px; flex-basis: 36px; border-radius: 10px; font-size: 12px; }
+    .lk1-ar { font-size: 11.5px; }
+    .lk1-meta { white-space: nowrap; font-size: 11.5px; }
+}
