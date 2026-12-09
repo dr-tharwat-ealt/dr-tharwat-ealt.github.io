@@ -117,7 +117,7 @@
         '<img class="hero-photo" src="photos/academy-hero.jpg" alt="">' +
         '<a class="cls-back" href="#/class/' + encodeURIComponent(klass.id) + '">' + CHEV + esc(klass.name) + '</a>' +
         '<h1 class="cls-title">' + esc(clean(sec.name)) + '</h1>' +
-        '<p class="cls-meta">' + sec.items.length + ' items</p>' +
+        '<p class="cls-meta">' + sec.items.length + (sec.items.length === 1 ? ' item' : ' items') + '</p>' +
       '</div>' +
       '<div class="cls-sec"><ul class="cls-list">' + rows + '</ul></div>' +
       '<a class="lk1-wa" href="' + esc(sec.url) + '">Open this folder on Drive</a>' +
