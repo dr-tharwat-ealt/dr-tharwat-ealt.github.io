@@ -89,7 +89,7 @@
 
   <div class="allbar">
     <h2>Finished?</h2>
-    <p id="sendhelp">Send your answers to Dr. Tharwat on WhatsApp or by email. On a phone, the button below opens your apps with the recordings already attached.</p>
+    <p id="sendhelp">Each answer goes to Dr. Tharwat as soon as you stop recording. You can still send them yourself on WhatsApp or by email; on a phone the button below opens your apps with the recordings already attached.</p>
     <button id="shareall" type="button" disabled hidden>Send my answers</button>
     <button id="dlall" type="button" disabled>Download all answers</button>
   </div>
@@ -120,7 +120,18 @@
   };
   /* ===================================================================== */
 
-  var INTRO = "Answer each question out loud. Tap Record, speak, then tap Stop. Listen back to check it, then download the file and send it to Dr. Tharwat.";
+  /* =======================================================================
+     WHERE THE ANSWERS GO.
+     SEND_URL is the address that files each recording in Dr. Tharwat's
+     Drive. Leave it as "" and the page only downloads, as it did before.
+     ======================================================================= */
+  var SEND_URL = "https://script.google.com/macros/s/AKfycbztXS1Mvzg3uZ4Hay7ZL9y2voQ68L0N0-Fh2qUv6DZvLxpyo2ZvggtyHSEnRnKiQHen/exec";
+  var SEND_KEY = "oYC-iBK-mbsIcXjT";
+  /* ===================================================================== */
+
+  var INTRO = SEND_URL
+    ? "Answer each question out loud. Tap Record, speak, then tap Stop. Your answer is sent to Dr. Tharwat by itself. Listen back to check it; if it did not send, download it and send the file."
+    : "Answer each question out loud. Tap Record, speak, then tap Stop. Listen back to check it, then download the file and send it to Dr. Tharwat.";
   var MAX_SECONDS = 180;
 
   /* ---- question set from the link (?q=...), else the block above ---- */
@@ -191,6 +202,11 @@
     try { localStorage.setItem('oralTestName', nameInput.value); } catch (e) {}
     refreshNames();
   });
+  nameInput.addEventListener('change', function () {
+    items.forEach(function (it) {
+      if (it.blob && !it.sent && !it.sending) { queueSend(it); }
+    });
+  });
 
   /* ---- build the cards ---- */
   var cardsEl = document.getElementById('cards');
@@ -243,7 +259,8 @@
       idx: idx, card: card, recBtn: recBtn, recLbl: recBtn.querySelector('.lbl'),
       playBtn: playBtn, dl: dlBtn, status: status, audio: audio,
       recorder: null, stream: null, chunks: [], timerId: null, startedAt: 0,
-      blob: null, url: null, ext: EXT, seconds: 0, busy: false
+      blob: null, url: null, ext: EXT, seconds: 0, busy: false,
+      sent: false, sending: false
     };
     items.push(it);
 
@@ -307,7 +324,9 @@
         it.status.className = 'status ok';
         it.status.textContent = 'Recorded ' + fmt(it.seconds) + ' (' + kb + ' KB). Listen back, then download.';
         it.busy = false;
+        it.sent = false;
         updateAll();
+        queueSend(it);
       };
 
       stream.getTracks().forEach(function (t) {
@@ -337,6 +356,66 @@
       } else {
         it.status.textContent = 'Could not start recording (' + (m || 'unknown error') + '). If you are inside the WhatsApp browser, open the link in Chrome or Safari.';
       }
+    });
+  }
+
+  /* ---- send one answer to the teacher's Drive ---- */
+  function nameOk() { return (nameInput.value || '').trim().length > 1; }
+
+  function b64FromBlob(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var s = String(fr.result || '');
+        var i = s.indexOf(',');
+        resolve(i >= 0 ? s.slice(i + 1) : '');
+      };
+      fr.onerror = function () { reject(fr.error || new Error('could not read the recording')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function queueSend(it) {
+    if (!SEND_URL || !it.blob || it.sending) { return; }
+    if (!nameOk()) {
+      it.status.className = 'status err';
+      it.status.textContent = 'Write your name in the box at the top, then tap here again or press Done: your answer is sent to Dr. Tharwat by itself.';
+      return;
+    }
+    it.sending = true;
+    it.status.className = 'status';
+    it.status.textContent = 'Sending your answer to Dr. Tharwat...';
+    b64FromBlob(it.blob).then(function (b64) {
+      return fetch(SEND_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          key: SEND_KEY,
+          name: safeName(),
+          test: current.title,
+          q: it.idx + 1,
+          mime: it.blob.type || 'audio/mp4',
+          ext: it.ext,
+          seconds: it.seconds,
+          data: b64
+        })
+      });
+    }).then(function (r) {
+      return r.text();
+    }).then(function (txt) {
+      var o = null;
+      try { o = JSON.parse(txt); } catch (e) {}
+      if (!o || !o.ok) { throw new Error((o && o.error) || 'no confirmation from the server'); }
+      it.sent = true;
+      it.status.className = 'status ok';
+      it.status.textContent = 'Sent to Dr. Tharwat. Listen back here if you want to check it.';
+    })['catch'](function () {
+      it.sent = false;
+      it.status.className = 'status err';
+      it.status.textContent = 'It could not be sent. Tap Download on this card and send the file to Dr. Tharwat.';
+    }).then(function () {
+      it.sending = false;
+      updateAll();
     });
   }
 
