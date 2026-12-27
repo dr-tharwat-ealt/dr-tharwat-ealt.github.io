@@ -59,7 +59,8 @@
   .allbar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0 12px}
   .allbar h2{font-size:15px;margin:0 0 4px}
   .allbar p{font-size:13.5px;color:var(--muted);margin:0 0 12px;line-height:1.45}
-  .allbar button{width:100%;justify-content:center;background:var(--accent);border-color:var(--accent);color:#fff}
+  .allbar button{width:100%;justify-content:center;background:var(--accent);border-color:var(--accent);color:#fff;margin-bottom:8px}
+  .allbar button#dlall{background:#fff;color:var(--accent);border-color:var(--accent);margin-bottom:0}
   .tip{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
   .tip b{color:var(--ink)}
   footer{font-size:12px;color:var(--muted);text-align:center;margin-top:26px}
@@ -87,7 +88,8 @@
 
   <div class="allbar">
     <h2>Finished?</h2>
-    <p>Download each answer with the button on its card, then send the files to Dr. Tharwat on WhatsApp or by email. You can also download them all at once here.</p>
+    <p id="sendhelp">Send your answers to Dr. Tharwat on WhatsApp or by email. On a phone, the button below opens your apps with the recordings already attached.</p>
+    <button id="shareall" type="button" disabled hidden>Send my answers</button>
     <button id="dlall" type="button" disabled>Download all answers</button>
   </div>
 
@@ -288,6 +290,9 @@
         if (it.url) { URL.revokeObjectURL(it.url); }
         it.blob = blob;
         it.url = URL.createObjectURL(blob);
+        try {
+          it.file = new File([blob], safeName() + ' - Q' + (it.idx + 1) + '.' + it.ext, { type: type });
+        } catch (e) { it.file = null; }
         it.audio.src = it.url;
         it.audio.style.display = 'block';
         it.playBtn.disabled = false;
@@ -349,9 +354,32 @@
   function updateAll() {
     var done = items.filter(function (it) { return !!it.url; }).length;
     dlAll.disabled = done === 0;
+    if (canShareFiles) { shareBtn.disabled = done === 0; }
     dlAll.textContent = done === 0 ? 'Download all answers' :
       'Download all answers (' + done + ' of ' + items.length + ')';
   }
+  var shareBtn = document.getElementById('shareall');
+  var canShareFiles = false;
+  try {
+    canShareFiles = !!(navigator.share && navigator.canShare &&
+      navigator.canShare({ files: [new File([new Blob(['x'], { type: 'audio/mp4' })], 'a.m4a', { type: 'audio/mp4' })] }));
+  } catch (e) { canShareFiles = false; }
+  if (canShareFiles) {
+    shareBtn.hidden = false;
+  } else {
+    document.getElementById('sendhelp').textContent =
+      'Download each answer with the button on its card, then send the files to Dr. Tharwat on WhatsApp or by email. You can also download them all at once here.';
+  }
+  shareBtn.addEventListener('click', function () {
+    var files = items.filter(function (it) { return !!it.file; }).map(function (it) { return it.file; });
+    if (!files.length) { return; }
+    navigator.share({
+      files: files,
+      title: 'Oral test answers - ' + safeName(),
+      text: 'My oral test answers'
+    }).catch(function () { /* the student closed the share sheet */ });
+  });
+
   dlAll.addEventListener('click', function () {
     var ready = items.filter(function (it) { return !!it.url; });
     ready.forEach(function (it, i) {
