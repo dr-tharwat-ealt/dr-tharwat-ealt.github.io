@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make an oral test link</title>
+<style>
+  :root{--ink:#16211d;--muted:#5c6b66;--line:#d9e2de;--bg:#f4f7f5;--card:#fff;--accent:#0f5c4a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:20px 0 40px}
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px}
+  h1{font-size:20px;margin:0 0 6px}
+  p.lead{font-size:14px;color:var(--muted);margin:0 0 18px;line-height:1.5}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  input,textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:190px;line-height:1.55;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  button{font:inherit;font-weight:600;border-radius:10px;padding:12px 16px;min-height:46px;border:1px solid var(--line);
+         background:#fff;color:var(--ink);cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .row button{flex:1 1 140px}
+  #out{display:none}
+  #link{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all;background:#eef3f1;
+        border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}
+  .hint{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+  .ok{color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Make an oral test link</h1>
+  <p class="lead">Type the questions, one per line. The button makes a link that carries those questions inside it. Send that link to the students: they open it, record, and download their answers. Nothing else changes on the student page.</p>
+
+  <div class="box">
+    <label for="title">Test title (students see this at the top)</label>
+    <input id="title" type="text" placeholder="Oral Test 1" value="Oral Test 1">
+  </div>
+
+  <div class="box">
+    <label for="qs">Questions, one per line</label>
+    <textarea id="qs" spellcheck="false" placeholder="What does &quot;greening&quot; mean?&#10;What do you know about global warming?&#10;What are greenhouse gases?"></textarea>
+    <p class="hint">A question must sit on one line. Leave a blank line out; each non-empty line becomes its own card.</p>
+    <div class="row">
+      <button class="primary" id="make" type="button">Make the student link</button>
+    </div>
+  </div>
+
+  <div class="box" id="out">
+    <label for="link">Send this link to the students</label>
+    <div id="link"></div>
+    <div class="row">
+      <button id="copy" type="button">Copy the link</button>
+      <button id="open" type="button">Open it myself</button>
+    </div>
+    <p class="hint" id="msg"></p>
+  </div>
+
+  <p class="hint">Keep the link short enough to send: about 12 questions fit comfortably in one WhatsApp message. For a long test, tell Instinct and it will build the questions into the page itself instead.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  function b64e(str) {
+    var bytes = new TextEncoder().encode(str), bin = '', i;
+    for (i = 0; i < bytes.length; i++) { bin += String.fromCharCode(bytes[i]); }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function build() {
+    var qs = document.getElementById('qs').value.split('\n')
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 0; });
+    var title = document.getElementById('title').value.trim() || 'Oral Test';
+    if (!qs.length) {
+      document.getElementById('out').style.display = 'block';
+      document.getElementById('link').textContent = 'Type at least one question first.';
+      document.getElementById('msg').textContent = '';
+      return null;
+    }
+    var payload = b64e(JSON.stringify({ t: title, q: qs }));
+    var base = location.href.replace(/[^/]*$/, '') + 'index.html';
+    var url = base + '?q=' + payload;
+    document.getElementById('out').style.display = 'block';
+    document.getElementById('link').textContent = url;
+    document.getElementById('msg').className = 'hint ok';
+    document.getElementById('msg').textContent = qs.length + ' question' + (qs.length === 1 ? '' : 's') + ' ready. Length: ' + url.length + ' characters.';
+    return url;
+  }
+  document.getElementById('make').addEventListener('click', build);
+  document.getElementById('copy').addEventListener('click', function () {
+    var t = document.getElementById('link').textContent;
+    var msg = document.getElementById('msg');
+    function done() { msg.className = 'hint ok'; msg.textContent = 'Copied. Paste it into WhatsApp or an email.'; }
+    function fail() {
+      msg.className = 'hint';
+      msg.textContent = 'Copying was blocked. Press and hold the link above and copy it.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, fail);
+    } else { fail(); }
+  });
+  document.getElementById('open').addEventListener('click', function () {
+    var t = document.getElementById('link').textContent;
+    if (t.indexOf('http') === 0) { window.open(t, '_blank'); }
+  });
+})();
+</script>
+</body>
+</html>
