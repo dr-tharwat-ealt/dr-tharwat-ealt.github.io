@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Silent Letters — Record your reading</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17332e">
+<style>
+  :root{
+    --green:#17332e; --cream:#faf7f2; --ink:#1e2523; --muted:#5d6b66;
+    --maroon:#7b1f2b; --navy:#14375c; --line:#dcd5c9; --ok:#1f6b46; --bad:#9a2222;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--cream); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:18px 16px 60px}
+  .kicker{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);font-weight:700}
+  .rule{height:3px;background:var(--green);margin:10px 0 18px;border-radius:2px}
+  h1{font-size:27px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 20px}
+  .howto{
+    border-left:4px solid #2a5d8f;background:#eef3f8;padding:12px 14px;border-radius:6px;
+    font-size:14px;color:#20313f;margin:0 0 22px;
+  }
+  .howto b{color:#173a5e}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 16px 18px;
+    box-shadow:0 1px 2px rgba(23,51,46,.05);margin:0 0 18px;
+  }
+  .card h2{font-size:15px;color:#1c4f7c;margin:0 0 10px;letter-spacing:.02em}
+  .passage{font-family:Georgia,"Times New Roman",serif;font-size:17.5px;line-height:1.75;margin:0}
+  .passage u{
+    text-decoration:none;border-bottom:2px solid #c0392b;padding-bottom:1px;
+  }
+  .watch{font-size:13px;color:var(--muted);margin:12px 0 0}
+  .watch b{color:var(--maroon);letter-spacing:.06em;font-size:11.5px;text-transform:uppercase}
+  .watch span{color:#3b4a45}
+  /* word cards */
+  .wcard{border-radius:10px;overflow:hidden;margin:0 0 16px;border:1px solid rgba(0,0,0,.08)}
+  .wcard .head{padding:14px 16px 12px;color:#fff}
+  .wcard.navy .head{background:var(--navy)}
+  .wcard.maroon .head{background:var(--maroon)}
+  .wcard .tag{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+  .wcard .name{font-family:Georgia,serif;font-size:26px;line-height:1.1;margin:2px 0 2px}
+  .wcard .letters{font-size:13.5px;opacity:.92}
+  .wcard .body{background:#fff;padding:4px 12px 8px}
+  .row{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid #eee7dc}
+  .row:last-child{border-bottom:0}
+  .dot{
+    flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif;font-weight:700;font-size:17px;background:#eef3f8;color:var(--navy);border:1.5px solid #7d9dbe;
+  }
+  .maroon .dot{background:#f8eef0;color:var(--maroon);border-color:#c98d97}
+  .row .words{font-size:16.5px;line-height:1.45}
+  .wcard .pron{background:#eef3f8;color:#33475a;font-size:11.5px;padding:8px 16px;letter-spacing:.01em}
+  .maroon .pron{background:#f7eef0;color:#5b2a33}
+  .wcard .foot{color:#fff;font-size:11px;padding:7px 16px;display:flex;justify-content:space-between;opacity:.95}
+  .wcard.navy .foot{background:#0f2a47}
+  .wcard.maroon .foot{background:#5f1721}
+  /* recorder */
+  .rec{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 16px 20px;box-shadow:0 2px 8px rgba(23,51,46,.06)}
+  .rec h2{font-size:17px;margin:0 0 4px;color:var(--green)}
+  .rec p.hint{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+  .btn{
+    appearance:none;border:0;border-radius:999px;font-size:17px;font-weight:700;padding:17px 22px;width:100%;
+    color:#fff;background:var(--green);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.recbtn{background:#b3242f;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+  .btn.recbtn.live{background:#7d1620}
+  .mic{width:16px;height:16px;border-radius:50%;background:#fff;display:inline-block}
+  .btn.recbtn.live .mic{border-radius:3px;animation:pulse 1.1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+  .timer{font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;text-align:center;margin:6px 0 14px;letter-spacing:.02em}
+  .timer.live{color:#b3242f}
+  .state{font-size:13.5px;color:var(--muted);text-align:center;margin:10px 0 0;min-height:20px}
+  .state.err{color:var(--bad)}
+  .state.ok{color:var(--ok);font-weight:600}
+  audio{width:100%;margin:4px 0 14px}
+  label.nm{display:block;font-size:13px;font-weight:700;color:var(--green);margin:0 0 6px;letter-spacing:.02em}
+  input.nm{
+    width:100%;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;
+    background:#fdfbf7;color:var(--ink);margin:0 0 14px;
+  }
+  input.nm:focus{outline:2px solid #7d9dbe;outline-offset:1px}
+  .hide{display:none !important}
+  .fine{font-size:12px;color:var(--muted);margin:12px 0 0;text-align:center}
+  .done{text-align:center;padding:8px 0 4px}
+  .done .tick{width:54px;height:54px;border-radius:50%;background:#e6f2ea;color:var(--ok);font-size:30px;line-height:54px;margin:0 auto 10px}
+  .done h3{margin:0 0 6px;font-size:19px;color:var(--ok)}
+  .done p{margin:0 0 14px;font-size:14px;color:var(--muted)}
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:12px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  @media (max-width:400px){ .passage{font-size:16.5px} h1{font-size:24px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">English Course &nbsp;|&nbsp; Dr. Tharwat Alsamman</div>
+  <div class="rule"></div>
+
+  <h1>Silent Letters — Record your reading</h1>
+  <p class="sub">Recording task &nbsp;·&nbsp; O8 The History of Christmas &nbsp;·&nbsp; Cards 1 and 2</p>
+
+  <div class="howto">
+    <b>How to do it:</b> read the text below <b>once</b>, out loud, at a natural speed. Do not pronounce the
+    letters in the underlined words. Tap <b>Record</b>, read, tap <b>Stop</b>, listen back if you want, type your
+    name and tap <b>Send</b>. One recording only — about one minute.
+  </div>
+
+  <div class="card">
+    <h2>A Quiet Christmas Eve</h2>
+    <p class="passage">Last <u>Christmas</u> Eve, we <u>could</u> not <u>talk</u> loudly because my little sister was asleep. We <u>walked</u> to the old <u>castle</u> on the hill, and I had to <u>listen</u> for the gate. <u>Half</u> the way, my brother tried to <u>whistle</u>, but he was too cold. At <u>eight</u> o’clock we <u>knocked</u> on the door and the guard lit a <u>light</u> for us. I wanted to <u>write</u> my name in the book, so I <u>climbed</u> on a chair and <u>fastened</u> my coat. He gave us a warm <u>hour</u> by the fire, and <u>honestly</u>, we did not <u>know</u> the night was so short. We <u>bought</u> nothing and <u>wrapped</u> nothing: we only talked, and I <u>doubt</u> I will forget it.</p>
+    <p class="watch"><b>Words to watch</b><br><span>Christmas · could · talk · walked · castle · listen · Half · whistle · eight · knocked · light · write · climbed · fastened · hour · honestly · know · bought · wrapped · doubt</span></p>
+  </div>
+
+  <div class="wcard navy">
+    <div class="head">
+      <div class="tag">Silent letters · O8</div>
+      <div class="name">Card 1</div>
+      <div class="letters">Silent T · silent K · silent W</div>
+    </div>
+    <div class="body">
+      <div class="row"><div class="dot">T</div><div class="words">Christmas · listen · castle · whistle · fasten</div></div>
+      <div class="row"><div class="dot">K</div><div class="words">know · knee · knife · knock</div></div>
+      <div class="row"><div class="dot">W</div><div class="words">write · wrap · wrong · wrist</div></div>
+    </div>
+    <div class="pron">Christmas /ˈkrɪsməs/ · listen /ˈlɪsən/ · castle /ˈkɑːsl/ · whistle /ˈwɪsl/</div>
+    <div class="foot"><span>English Course · Dr. Tharwat Alsamman</span><span>Card 1 of 2</span></div>
+  </div>
+
+  <div class="wcard maroon">
+    <div class="head">
+      <div class="tag">Silent letters · O8</div>
+      <div class="name">Card 2</div>
+      <div class="letters">Silent GH · L · B · H</div>
+    </div>
+    <div class="body">
+      <div class="row"><div class="dot">GH</div><div class="words">night · light · right · bought · eight</div></div>
+      <div class="row"><div class="dot">L</div><div class="words">walk · talk · half · could</div></div>
+      <div class="row"><div class="dot">B</div><div class="words">climb · comb · thumb · doubt</div></div>
+      <div class="row"><div class="dot">H</div><div class="words">hour · honest</div></div>
+    </div>
+    <div class="pron">climb /klaim/ · doubt /daʊt/ · hour /aʊə/ · honest /ˈɒnɪst/</div>
+    <div class="foot"><span>English Course · Dr. Tharwat Alsamman</span><span>Card 2 of 2</span></div>
+  </div>
+
+  <div class="rec" id="rec">
+    <h2>Your recording</h2>
+    <p class="hint">Tap Record, read the text, then tap Stop. No account needed.</p>
+
+    <div id="stage-record">
+      <div class="timer" id="timer">0:00</div>
+      <button class="btn recbtn" id="btnRec"><span class="mic"></span><span id="btnRecLabel">Record</span></button>
+      <div class="state" id="state1"></div>
+    </div>
+
+    <div id="stage-review" class="hide">
+      <audio id="preview" controls preload="metadata"></audio>
+      <label class="nm" for="studentName">Your name</label>
+      <input class="nm" id="studentName" type="text" autocomplete="name" placeholder="Type your full name">
+      <button class="btn" id="btnSend">Send my recording</button>
+      <div style="height:10px"></div>
+      <button class="btn ghost" id="btnRedo">Record again</button>
+      <div class="state" id="state2"></div>
+    </div>
+
+    <div id="stage-sending" class="hide">
+      <div class="state" id="state3">Sending your recording… please keep this page open.</div>
+    </div>
+
+    <div id="stage-done" class="hide">
+      <div class="done">
+        <div class="tick">✓</div>
+        <h3>Sent</h3>
+        <p>Your recording has gone to Dr. Tharwat. You can close this page.</p>
+      </div>
+    </div>
+
+    <p class="fine">If the button does not start, allow the microphone when your phone asks, or try Chrome or Safari.</p>
+  </div>
+
+  <footer>
+    <span>English Course — Silent Letters · O8 The History of Christmas</span>
+    <span>Recording page</span>
+  </footer>
+</div>
+
+<iframe name="sink" id="sink" title="upload" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;border:0"></iframe>
+<form id="up" method="post" target="sink" action="https://script.google.com/macros/s/AKfycbwSJ70fHINaq1mCZcwUO_iFuvTj73JWsx6Y7t2TYvfAU4B9WBEgD6_x5blYOKPuOGDYWg/exec" style="display:none" accept-charset="utf-8">
+  <textarea name="data" id="fData"></textarea>
+  <input type="hidden" name="name" id="fName">
+  <input type="hidden" name="mime" id="fMime">
+  <input type="hidden" name="seconds" id="fSeconds">
+</form>
+
+<script>
+(function(){
+  var MAX_SECONDS = 150;
+  var state = {rec:null, stream:null, chunks:[], mime:'', startedAt:0, seconds:0, blob:null, sending:false, done:false, tick:null};
+
+  var $ = function(id){ return document.getElementById(id); };
+  var btnRec=$('btnRec'), btnRecLabel=$('btnRecLabel'), timer=$('timer');
+  var s1=$('state1'), s2=$('state2'), s3=$('state3');
+  var stageRecord=$('stage-record'), stageReview=$('stage-review'), stageSending=$('stage-sending'), stageDone=$('stage-done');
+  var preview=$('preview'), nameInput=$('studentName'), btnSend=$('btnSend'), btnRedo=$('btnRedo'), sink=$('sink'), up=$('up');
+
+  function fmt(s){ var m=Math.floor(s/60), r=s%60; return m+':'+(r<10?'0':'')+r; }
+  function say(el, text, cls){ el.textContent=text||''; el.className='state'+(cls?(' '+cls):''); }
+
+  function pickMime(){
+    var list=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/mp4;codecs=mp4a.40.2','audio/aac','audio/ogg;codecs=opus'];
+    if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return '';
+    for(var i=0;i<list.length;i++){ try{ if(MediaRecorder.isTypeSupported(list[i])) return list[i]; }catch(e){} }
+    return '';
+  }
+
+  function startTick(){
+    state.tick=setInterval(function(){
+      var s=Math.floor((Date.now()-state.startedAt)/1000);
+      state.seconds=s; timer.textContent=fmt(s);
+      if(s>=MAX_SECONDS){ stop(); }
+    },250);
+  }
+
+  function begin(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      say(s1,'This browser cannot record. Open this page in Chrome or Safari.','err'); return;
+    }
+    say(s1,'Waiting for the microphone…');
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})
+      .then(function(stream){
+        state.stream=stream;
+        var mime=pickMime();
+        try{
+          state.rec = mime ? new MediaRecorder(stream,{mimeType:mime}) : new MediaRecorder(stream);
+        }catch(e){
+          state.rec = new MediaRecorder(stream);
+        }
+        state.mime = state.rec.mimeType || mime || 'audio/webm';
+        state.chunks=[];
+        state.rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size>0) state.chunks.push(ev.data); };
+        state.rec.onstop=function(){ finish(); };
+        state.rec.start(1000);
+        state.startedAt=Date.now(); state.seconds=0;
+        timer.textContent='0:00'; timer.className='timer live';
+        btnRec.className='btn recbtn live'; btnRecLabel.textContent='Stop';
+        say(s1,'Recording… read the text now.');
+        startTick();
+      })
+      .catch(function(err){
+        var m=(err&&err.name==='NotAllowedError')
+          ? 'The microphone is blocked. Allow it for this page in your browser settings, then tap Record again.'
+          : 'Could not start the microphone: '+(err&&err.message?err.message:err);
+        say(s1,m,'err');
+      });
+  }
+
+  function stop(){
+    if(state.tick){ clearInterval(state.tick); state.tick=null; }
+    try{ if(state.rec && state.rec.state!=='inactive') state.rec.stop(); }catch(e){}
+    if(state.stream){ state.stream.getTracks().forEach(function(t){ t.stop(); }); state.stream=null; }
+    btnRec.className='btn recbtn'; btnRecLabel.textContent='Record'; timer.className='timer';
+  }
+
+  function finish(){
+    var type=state.mime||'audio/webm';
+    state.blob=new Blob(state.chunks,{type:type});
+    if(!state.blob.size){ say(s1,'Nothing was recorded. Tap Record and try again.','err'); return; }
+    preview.src=URL.createObjectURL(state.blob);
+    stageRecord.classList.add('hide');
+    stageReview.classList.remove('hide');
+    say(s2,'');
+    timer.textContent=fmt(state.seconds||0);
+  }
+
+  function redo(){
+    state.blob=null; state.chunks=[]; state.seconds=0; state.done=false;
+    preview.removeAttribute('src'); preview.load();
+    stageReview.classList.add('hide'); stageDone.classList.add('hide'); stageSending.classList.add('hide');
+    stageRecord.classList.remove('hide');
+    timer.textContent='0:00'; say(s1,'');
+    btnRec.disabled=false; btnSend.disabled=false;
+  }
+
+  function toBase64(buf){
+    var bytes=new Uint8Array(buf), bin='', chunk=0x8000;
+    for(var i=0;i<bytes.length;i+=chunk){
+      bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+chunk));
+    }
+    return btoa(bin);
+  }
+
+  function send(){
+    if(state.sending||state.done) return;
+    var name=(nameInput.value||'').trim().replace(/\s+/g,' ');
+    if(name.length<2){ nameInput.focus(); say(s2,'Type your name first, then tap Send.','err'); return; }
+    if(!state.blob){ say(s2,'Record first, then send.','err'); return; }
+    state.sending=true; btnSend.disabled=true; btnRedo.disabled=true;
+    say(s2,'Preparing your recording…');
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var b64=toBase64(reader.result);
+        $('fData').value=b64;
+        $('fName').value=name;
+        $('fMime').value=state.blob.type||'audio/webm';
+        $('fSeconds').value=String(state.seconds||0);
+        stageReview.classList.add('hide'); stageSending.classList.remove('hide');
+        var settled=false;
+        sink.onload=function(){
+          if(settled) return; settled=true;
+          state.sending=false; state.done=true;
+          stageSending.classList.add('hide'); stageDone.classList.remove('hide');
+        };
+        up.submit();
+        setTimeout(function(){
+          if(settled||state.done) return;
+          settled=true; state.sending=false; state.done=true;
+          stageSending.classList.add('hide'); stageDone.classList.remove('hide');
+        },25000);
+      }catch(e){
+        state.sending=false; btnSend.disabled=false; btnRedo.disabled=false;
+        stageSending.classList.add('hide'); stageReview.classList.remove('hide');
+        say(s2,'Could not send: '+(e&&e.message?e.message:e),'err');
+      }
+    };
+    reader.onerror=function(){
+      state.sending=false; btnSend.disabled=false; btnRedo.disabled=false;
+      stageSending.classList.add('hide'); stageReview.classList.remove('hide');
+      say(s2,'Could not read the recording. Try again.','err');
+    };
+    reader.readAsArrayBuffer(state.blob);
+  }
+
+  btnRec.addEventListener('click',function(){
+    if(state.rec && state.rec.state==='recording'){ stop(); return; }
+    begin();
+  });
+  btnSend.addEventListener('click',send);
+  btnRedo.addEventListener('click',redo);
+  nameInput.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } });
+})();
+</script>
+</body>
+</html>
