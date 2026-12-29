@@ -246,6 +246,7 @@
         state.chunks=[];
         state.rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size>0) state.chunks.push(ev.data); };
         state.rec.onstop=function(){ finish(); };
+        state.stopping=false;
         state.rec.start(1000);
         state.startedAt=Date.now(); state.seconds=0;
         timer.textContent='0:00'; timer.className='timer live';
@@ -254,21 +255,39 @@
         startTick();
       })
       .catch(function(err){
-        var m=(err&&err.name==='NotAllowedError')
-          ? 'The microphone is blocked. Allow it for this page in your browser settings, then tap Record again.'
-          : 'Could not start the microphone: '+(err&&err.message?err.message:err);
+        var name=(err&&err.name)||'';
+        var m;
+        if(name==='NotAllowedError'||name==='SecurityError'){
+          m='The microphone is blocked. Allow it for this page in your browser settings, then tap Record again.';
+        } else if(name==='NotFoundError'||name==='DevicesNotFoundError'||/device not found/i.test(err&&err.message)){
+          m='No microphone was found on this device. Try another phone or a computer.';
+        } else if(name==='NotReadableError'||name==='TrackStartError'){
+          m='The microphone is busy. Close other apps that may be using it, then tap Record again.';
+        } else {
+          m='Could not start the microphone: '+(err&&err.message?err.message:err);
+        }
         say(s1,m,'err');
       });
   }
 
   function stop(){
+    if(state.stopping) return;
+    state.stopping=true;
     if(state.tick){ clearInterval(state.tick); state.tick=null; }
-    try{ if(state.rec && state.rec.state!=='inactive') state.rec.stop(); }catch(e){}
-    if(state.stream){ state.stream.getTracks().forEach(function(t){ t.stop(); }); state.stream=null; }
     btnRec.className='btn recbtn'; btnRecLabel.textContent='Record'; timer.className='timer';
+    say(s1,'Finishing the recording…');
+    try{
+      if(state.rec && state.rec.state!=='inactive'){ state.rec.stop(); }
+      else { finish(); }
+    }catch(e){ finish(); }
+  }
+
+  function releaseStream(){
+    if(state.stream){ try{ state.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} state.stream=null; }
   }
 
   function finish(){
+    releaseStream();
     var type=state.mime||'audio/webm';
     state.blob=new Blob(state.chunks,{type:type});
     if(!state.blob.size){ say(s1,'Nothing was recorded. Tap Record and try again.','err'); return; }
@@ -280,7 +299,7 @@
   }
 
   function redo(){
-    state.blob=null; state.chunks=[]; state.seconds=0; state.done=false;
+    state.blob=null; state.chunks=[]; state.seconds=0; state.done=false; state.stopping=false;
     preview.removeAttribute('src'); preview.load();
     stageReview.classList.add('hide'); stageDone.classList.add('hide'); stageSending.classList.add('hide');
     stageRecord.classList.remove('hide');
